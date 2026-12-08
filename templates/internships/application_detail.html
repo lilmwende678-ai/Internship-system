@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Application - {{ application.internship.title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'my_applications' %}" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left"></i> Back to my applications</a>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+                <h3 class="mb-1">{{ application.internship.title }}</h3>
+                <p class="text-muted mb-0">{{ application.internship.company.company_name }}</p>
+            </div>
+            <div class="fs-5">{% include 'includes/status_badge.html' with status=application.status %}</div>
+        </div>
+
+        <hr>
+
+        {% if application.status == 'PENDING' %}
+            <p class="mb-3">Your application has been received and is waiting for review by the company.</p>
+        {% elif application.status == 'SHORTLISTED' %}
+            <p class="mb-3">Good news! You have been shortlisted. The company may contact you for the next stage.</p>
+        {% elif application.status == 'SELECTED' %}
+            <p class="mb-3">Congratulations! You have been selected for this internship. Submit your weekly reports below.</p>
+        {% elif application.status == 'REJECTED' %}
+            <p class="mb-3">Unfortunately, your application was not successful this time. Keep applying!</p>
+        {% endif %}
+
+        <p class="small text-muted mb-1">Applied on {{ application.applied_at|date:'d M Y, H:i' }}</p>
+        <h6 class="mt-3">Your cover letter</h6>
+        <p class="mb-0">{{ application.cover_letter|linebreaksbr }}</p>
+    </div>
+</div>
+
+{% if can_report or reports %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Weekly Reports</h4>
+        {% if can_report %}
+            <a href="{% url 'submit_report' application.pk %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Submit report</a>
+        {% endif %}
+    </div>
+
+    {% for report in reports %}
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="mb-1">Week {{ report.week_number }}: {{ report.title }}</h5>
+                    {% include 'includes/status_badge.html' with status=report.status %}
+                </div>
+                <p class="small text-muted">Submitted {{ report.submitted_at|date:'d M Y, H:i' }}</p>
+                <p>{{ report.content|linebreaksbr }}</p>
+                {% if report.attachment %}
+                    <a href="{{ report.attachment.url }}" target="_blank"><i class="bi bi-paperclip"></i> View attachment</a>
+                {% endif %}
+                {% if report.company_feedback %}
+                    <div class="alert alert-light border mt-3 mb-0">
+                        <strong>Company feedback:</strong><br>{{ report.company_feedback|linebreaksbr }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-info">No reports submitted yet.</div>
+    {% endfor %}
+{% endif %}
+{% endblock %}

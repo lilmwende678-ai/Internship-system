@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-1">Welcome, {{ user.first_name|default:user.username }}</h2>
+{% if profile %}
+    <p class="text-muted">{{ profile.registration_number }} · {{ profile.course }} · Year {{ profile.year_of_study }}</p>
+{% endif %}
+{% if not profile %}
+    <div class="alert alert-danger">No student profile is linked to this account. Please contact the administrator.</div>
+{% endif %}
+
+{% if profile and not profile.cv %}
+    <div class="alert alert-warning">
+        <i class="bi bi-file-earmark-person"></i> Companies can see your CV when you apply.
+        <a href="{% url 'student_profile' %}" class="alert-link">Upload your CV now</a>
+    </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold">{{ total_count|default:0 }}</div><div class="text-muted">Applications</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold text-secondary">{{ pending_count|default:0 }}</div><div class="text-muted">Pending</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold text-info">{{ shortlisted_count|default:0 }}</div><div class="text-muted">Shortlisted</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold text-success">{{ selected_count|default:0 }}</div><div class="text-muted">Selected</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Recent applications</h4>
+    <a href="{% url 'internship_list' %}" class="btn btn-primary"><i class="bi bi-search"></i> Browse internships</a>
+</div>
+
+{% if recent_applications %}
+    <div class="list-group shadow-sm">
+        {% for application in recent_applications %}
+            <a href="{% url 'application_detail' application.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span>
+                    <strong>{{ application.internship.title }}</strong><br>
+                    <small class="text-muted">{{ application.internship.company.company_name }}</small>
+                </span>
+                {% include 'includes/status_badge.html' with status=application.status %}
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">You haven't applied for any internships yet.</div>
+{% endif %}
+{% endblock %}

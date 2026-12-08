@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Applications - {{ internship.title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'company_internships' %}" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left"></i> Back to my internships</a>
+
+<h2 class="mb-1">{{ internship.title }}</h2>
+<p class="text-muted">Selected {{ selected_count }} of {{ internship.slots }} slot{{ internship.slots|pluralize }}</p>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="?" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    {% for value, label in status_choices %}
+        <a href="?status={{ value }}" class="btn btn-sm {% if current_status == value %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if applications %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Reg. number</th>
+                        <th>Course</th>
+                        <th>Applied on</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                        <tr>
+                            <td>{{ application.student.user.get_full_name|default:application.student.user.username }}</td>
+                            <td>{{ application.student.registration_number }}</td>
+                            <td>{{ application.student.course }} (Year {{ application.student.year_of_study }})</td>
+                            <td>{{ application.applied_at|date:'d M Y' }}</td>
+                            <td>{% include 'includes/status_badge.html' with status=application.status %}</td>
+                            <td class="text-end">
+                                <a href="{% url 'application_review' application.pk %}" class="btn btn-sm btn-outline-primary">Review</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% include 'includes/pagination.html' %}
+{% else %}
+    <div class="alert alert-info">No applications {% if current_status %}with this status{% else %}yet{% endif %}.</div>
+{% endif %}
+{% endblock %}

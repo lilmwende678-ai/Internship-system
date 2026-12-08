@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Internship Portal{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'home' %}">Internship Portal</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                {% if user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+                    {% if user.is_student %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'internship_list' %}">Browse internships</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'my_applications' %}">My applications</a></li>
+                    {% endif %}
+                    {% if user.is_company and user.company_profile.status == 'APPROVED' %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'company_internships' %}">My internships</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'company_interns' %}">Interns</a></li>
+                    {% endif %}
+                    {% if user.is_administrator %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Manage</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'admin_companies' %}"><i class="bi bi-building"></i> Companies</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_students' %}"><i class="bi bi-mortarboard"></i> Students</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_internships' %}"><i class="bi bi-briefcase"></i> Internships</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_applications' %}"><i class="bi bi-file-earmark-text"></i> Applications</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_reports' %}"><i class="bi bi-bar-chart"></i> Reports</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_add_student' %}"><i class="bi bi-person-plus"></i> Add student</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_add_company' %}"><i class="bi bi-building-add"></i> Add company</a></li>
+
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Django admin panel</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% if user.is_student %}
+                            <li><a class="dropdown-item" href="{% url 'student_profile' %}"><i class="bi bi-person"></i> My profile</a></li>
+                            {% endif %}
+                            {% if user.is_company %}
+                            <li><a class="dropdown-item" href="{% url 'company_profile' %}"><i class="bi bi-building"></i> Company profile</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-key"></i> Change password</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Log out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'register_student' %}">Student sign up</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'register_company' %}">Company sign up</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Adds an eye button to every password field on the page
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'input-group';
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-outline-secondary';
+        button.setAttribute('aria-label', 'Show password');
+        button.innerHTML = '<i class="bi bi-eye"></i>';
+        wrapper.appendChild(button);
+
+        button.addEventListener('click', function () {
+            var isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            button.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+            button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+    });
+</script>
+</body>
+</html>

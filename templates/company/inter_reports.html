@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - {{ student.user.get_full_name|default:student.user.username }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'company_interns' %}" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left"></i> Back to interns</a>
+
+<h2 class="mb-1">{{ student.user.get_full_name|default:student.user.username }}</h2>
+<p class="text-muted">{{ application.internship.title }} · {{ student.registration_number }} · {{ student.user.email }}</p>
+
+{% for report in reports %}
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <h5 class="mb-1">Week {{ report.week_number }}: {{ report.title }}</h5>
+                {% include 'includes/status_badge.html' with status=report.status %}
+            </div>
+            <p class="small text-muted">Submitted {{ report.submitted_at|date:'d M Y, H:i' }}</p>
+            <p>{{ report.content|linebreaksbr }}</p>
+            {% if report.attachment %}
+                <p><a href="{{ report.attachment.url }}" target="_blank"><i class="bi bi-paperclip"></i> View attachment</a></p>
+            {% endif %}
+
+            <form method="post" action="{% url 'report_feedback' report.pk %}" class="border-top pt-3">
+                {% csrf_token %}
+                <label class="form-label fw-semibold" for="feedback-{{ report.pk }}">Your feedback</label>
+                <textarea id="feedback-{{ report.pk }}" name="company_feedback" rows="3" class="form-control mb-2" required>{{ report.company_feedback }}</textarea>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    {% if report.status == 'REVIEWED' %}Update feedback{% else %}Mark as reviewed{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+{% empty %}
+    <div class="alert alert-info">This intern hasn't submitted any reports yet.</div>
+{% endfor %}
+{% endblock %}

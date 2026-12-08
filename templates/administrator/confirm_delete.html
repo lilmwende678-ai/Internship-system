@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ object_type }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="text-danger mb-3"><i class="bi bi-exclamation-triangle"></i> Delete {{ object_type }}?</h3>
+                <p>You are about to permanently delete <strong>{{ object_name }}</strong>.</p>
+
+                {% if consequences %}
+                    <p class="mb-1">This will also delete:</p>
+                    <ul>
+                        {% for item in consequences %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="alert alert-warning">
+                    This cannot be undone.
+                    {% if object_type != 'internship' %}If you only want to block access, use <strong>Deactivate</strong> instead.{% endif %}
+                </div>
+
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, delete permanently</button>
+                    <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

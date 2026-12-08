@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}All Internships{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">All Internships</h2>
+    <form method="get" class="d-flex gap-2">
+        <input type="hidden" name="status" value="{{ current_status }}">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search title, company or location">
+        <button type="submit" class="btn btn-primary" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="?q={{ q|urlencode }}" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    {% for value, label in status_choices %}
+        <a href="?status={{ value }}&q={{ q|urlencode }}" class="btn btn-sm {% if current_status == value %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if internships %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Internship</th>
+                        <th>Company</th>
+                        <th>Period</th>
+                        <th>Apply by</th>
+                        <th class="text-center">Applications</th>
+                        <th class="text-center">Selected</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for internship in internships %}
+                        <tr>
+                            <td>
+                                <strong>{{ internship.title }}</strong><br>
+                                <small class="text-muted">{{ internship.location }} · {{ internship.get_mode_display }}</small>
+                            </td>
+                            <td>{{ internship.company.company_name }}</td>
+                            <td class="small">{{ internship.start_date|date:'d M Y' }} – {{ internship.end_date|date:'d M Y' }}</td>
+                            <td class="small">{{ internship.application_deadline|date:'d M Y' }}</td>
+                            <td class="text-center">{{ internship.total_applications }}</td>
+                            <td class="text-center">{{ internship.selected_count }} / {{ internship.slots }}</td>
+                            <td>{% include 'includes/status_badge.html' with status=internship.status %}</td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" action="{% url 'toggle_internship_status' internship.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        {% if internship.status == 'OPEN' %}Close{% else %}Re-open{% endif %}
+                                    </button>
+                                </form>
+                                <a href="{% url 'admin_delete_internship' internship.pk %}" class="btn btn-sm btn-outline-danger" aria-label="Delete internship">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% include 'includes/pagination.html' %}
+{% else %}
+    <div class="alert alert-info">No internships found.</div>
+{% endif %}
+{% endblock %}

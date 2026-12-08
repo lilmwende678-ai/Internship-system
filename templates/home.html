@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm text-center">
+    <h1 class="display-5 fw-bold">Find and manage internships in one place</h1>
+    <p class="lead text-muted">Students apply and track progress. Companies post opportunities and pick the best talent.</p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Go to dashboard</a>
+    {% else %}
+        <a href="{% url 'register_student' %}" class="btn btn-primary btn-lg me-2">I'm a student</a>
+        <a href="{% url 'register_company' %}" class="btn btn-outline-primary btn-lg">I'm a company</a>
+    {% endif %}
+</div>
+{% endblock %}

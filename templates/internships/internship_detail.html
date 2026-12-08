@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ internship.title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'internship_list' %}" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left"></i> Back to internships</a>
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h2>{{ internship.title }}</h2>
+        <h5 class="text-muted mb-4">{{ internship.company.company_name }}</h5>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3"><strong>Location</strong><br>{{ internship.location }}</div>
+            <div class="col-sm-6 col-lg-3"><strong>Mode</strong><br>{{ internship.get_mode_display }}</div>
+            <div class="col-sm-6 col-lg-3"><strong>Slots</strong><br>{{ internship.slots }}</div>
+            <div class="col-sm-6 col-lg-3"><strong>Stipend</strong><br>{% if internship.stipend %}KES {{ internship.stipend }}{% else %}Not specified{% endif %}</div>
+            <div class="col-sm-6 col-lg-3"><strong>Starts</strong><br>{{ internship.start_date|date:'d M Y' }}</div>
+            <div class="col-sm-6 col-lg-3"><strong>Ends</strong><br>{{ internship.end_date|date:'d M Y' }}</div>
+            <div class="col-sm-6 col-lg-3"><strong>Apply by</strong><br>{{ internship.application_deadline|date:'d M Y' }}</div>
+        </div>
+
+        <h5>Description</h5>
+        <p>{{ internship.description|linebreaksbr }}</p>
+
+        {% if internship.requirements %}
+            <h5>Requirements</h5>
+            <p>{{ internship.requirements|linebreaksbr }}</p>
+        {% endif %}
+
+        <hr>
+
+        {% if application %}
+            <div class="alert alert-success mb-0">
+                You applied on {{ application.applied_at|date:'d M Y' }}. Status:
+                {% include 'includes/status_badge.html' with status=application.status %}
+                <a href="{% url 'application_detail' application.pk %}" class="ms-2">View application</a>
+            </div>
+        {% elif internship.is_open %}
+            <a href="{% url 'apply_internship' internship.pk %}" class="btn btn-primary btn-lg">Apply now</a>
+        {% else %}
+            <div class="alert alert-secondary mb-0">Applications for this internship are closed.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

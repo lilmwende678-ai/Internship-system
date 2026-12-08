@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">Administrator Dashboard</h2>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admin_add_student' %}" class="btn btn-success"><i class="bi bi-person-plus"></i> Add student</a>
+        <a href="{% url 'admin_add_company' %}" class="btn btn-outline-success"><i class="bi bi-building-add"></i> Add company</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'admin_students' %}" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <div class="fs-2 fw-bold text-body">{{ student_count }}</div><div class="text-muted">Students</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'admin_companies' %}" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <div class="fs-2 fw-bold text-body">{{ company_count }}</div><div class="text-muted">Approved companies</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'admin_internships' %}" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <div class="fs-2 fw-bold text-success">{{ open_internship_count }}</div><div class="text-muted">Open internships</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'admin_applications' %}?status=SELECTED" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <div class="fs-2 fw-bold text-info">{{ intern_count }}</div><div class="text-muted">Students placed</div>
+            </div></div>
+        </a>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-3 mb-4 small text-muted">
+    <span><i class="bi bi-file-earmark-text"></i> {{ application_count }} total applications</span>
+    <span><i class="bi bi-hourglass-split"></i> {{ unreviewed_report_count }} intern reports awaiting company review</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Companies awaiting approval
+                        {% if pending_company_count %}<span class="badge text-bg-warning">{{ pending_company_count }}</span>{% endif %}
+                    </h5>
+                    <a href="{% url 'admin_companies' %}?status=PENDING" class="small">View all</a>
+                </div>
+                {% for company in pending_companies %}
+                    <div class="d-flex justify-content-between align-items-center border-top py-2">
+                        <div>
+                            <strong>{{ company.company_name }}</strong><br>
+                            <small class="text-muted">{{ company.industry }} · {{ company.location }} · {{ company.user.email }}</small>
+                        </div>
+                        <form method="post" action="{% url 'company_set_status' company.pk %}" class="d-flex gap-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" name="status" value="APPROVED" class="btn btn-sm btn-success" aria-label="Approve"><i class="bi bi-check-lg"></i></button>
+                            <button type="submit" name="status" value="REJECTED" class="btn btn-sm btn-outline-danger" aria-label="Reject" onclick="return confirm('Reject this company?');"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">No companies are waiting for approval.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Latest applications</h5>
+                    <a href="{% url 'admin_applications' %}" class="small">View all</a>
+                </div>
+                {% for application in recent_applications %}
+                    <div class="d-flex justify-content-between align-items-center border-top py-2">
+                        <div>
+                            <strong>{{ application.student.user.get_full_name|default:application.student.user.username }}</strong>
+                            → {{ application.internship.title }}<br>
+                            <small class="text-muted">{{ application.internship.company.company_name }} · {{ application.applied_at|date:'d M Y' }}</small>
+                        </div>
+                        {% include 'includes/status_badge.html' with status=application.status %}
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">No applications yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}All Applications{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Internship Records</h2>
+    <form method="get" class="d-flex gap-2">
+        <input type="hidden" name="status" value="{{ current_status }}">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search student, internship or company">
+        <button type="submit" class="btn btn-primary" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="?q={{ q|urlencode }}" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    {% for value, label in status_choices %}
+        <a href="?status={{ value }}&q={{ q|urlencode }}" class="btn btn-sm {% if current_status == value %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if applications %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Reg. number</th>
+                        <th>Internship</th>
+                        <th>Company</th>
+                        <th>Applied on</th>
+                        <th>Last update</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                        <tr>
+                            <td>{{ application.student.user.get_full_name|default:application.student.user.username }}</td>
+                            <td>{{ application.student.registration_number }}</td>
+                            <td>{{ application.internship.title }}</td>
+                            <td>{{ application.internship.company.company_name }}</td>
+                            <td class="small">{{ application.applied_at|date:'d M Y' }}</td>
+                            <td class="small">{{ application.updated_at|date:'d M Y' }}</td>
+                            <td>{% include 'includes/status_badge.html' with status=application.status %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% include 'includes/pagination.html' %}
+{% else %}
+    <div class="alert alert-info">No applications found.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Application{% endblock %}
+
+{% block content %}
+<a href="{% url 'internship_applications' internship.pk %}" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left"></i> Back to applications</a>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="mb-1">{{ student.user.get_full_name|default:student.user.username }}</h4>
+                <p class="text-muted">{{ student.registration_number }}</p>
+                <p class="mb-1"><i class="bi bi-mortarboard"></i> {{ student.course }}, Year {{ student.year_of_study }}</p>
+                <p class="mb-1"><i class="bi bi-envelope"></i> {{ student.user.email }}</p>
+                {% if student.phone %}<p class="mb-1"><i class="bi bi-telephone"></i> {{ student.phone }}</p>{% endif %}
+                <hr>
+                {% if student.cv %}
+                    <a href="{{ student.cv.url }}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-person"></i> View CV</a>
+                {% else %}
+                    <span class="text-muted small">No CV uploaded</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">{{ internship.title }}</h5>
+                        <p class="small text-muted mb-0">Applied {{ application.applied_at|date:'d M Y, H:i' }} · Selected {{ selected_count }} of {{ internship.slots }} slots</p>
+                    </div>
+                    <div class="fs-5">{% include 'includes/status_badge.html' with status=application.status %}</div>
+                </div>
+                <hr>
+                <h6>Cover letter</h6>
+                <p class="mb-0">{{ application.cover_letter|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="mb-3">Decision</h6>
+                <form method="post" class="d-flex flex-wrap gap-2">
+                    {% csrf_token %}
+                    {% if application.status != 'SHORTLISTED' %}
+                        <button type="submit" name="status" value="SHORTLISTED" class="btn btn-info">
+                            <i class="bi bi-star"></i> Shortlist
+                        </button>
+                    {% endif %}
+                    {% if application.status != 'SELECTED' %}
+                        <button type="submit" name="status" value="SELECTED" class="btn btn-success" onclick="return confirm('Select this student for the internship?');">
+                            <i class="bi bi-check-circle"></i> Select
+                        </button>
+                    {% endif %}
+                    {% if application.status != 'REJECTED' %}
+                        <button type="submit" name="status" value="REJECTED" class="btn btn-outline-danger" onclick="return confirm('Reject this application?');">
+                            <i class="bi bi-x-circle"></i> Reject
+                        </button>
+                    {% endif %}
+                    {% if application.status != 'PENDING' %}
+                        <button type="submit" name="status" value="PENDING" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i> Move back to pending
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

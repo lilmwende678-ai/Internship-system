@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My Applications</h2>
+
+{% if applications %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Internship</th>
+                        <th>Company</th>
+                        <th>Applied on</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                        <tr>
+                            <td>{{ application.internship.title }}</td>
+                            <td>{{ application.internship.company.company_name }}</td>
+                            <td>{{ application.applied_at|date:'d M Y' }}</td>
+                            <td>{% include 'includes/status_badge.html' with status=application.status %}</td>
+                            <td class="text-end">
+                                <a href="{% url 'application_detail' application.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        You haven't applied for any internships yet.
+        <a href="{% url 'internship_list' %}">Browse internships</a>
+    </div>
+{% endif %}
+{% endblock %}

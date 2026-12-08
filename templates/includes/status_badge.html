@@ -1,0 +1,11 @@
+{% if status == 'PENDING' %}<span class="badge text-bg-secondary">Pending</span>
+{% elif status == 'SHORTLISTED' %}<span class="badge text-bg-info">Shortlisted</span>
+{% elif status == 'SELECTED' %}<span class="badge text-bg-success">Selected</span>
+{% elif status == 'REJECTED' %}<span class="badge text-bg-danger">Rejected</span>
+{% elif status == 'SUBMITTED' %}<span class="badge text-bg-warning">Awaiting review</span>
+{% elif status == 'REVIEWED' %}<span class="badge text-bg-success">Reviewed</span>
+{% elif status == 'OPEN' %}<span class="badge text-bg-success">Open</span>
+{% elif status == 'CLOSED' %}<span class="badge text-bg-dark">Closed</span>
+{% elif status == 'APPROVED' %}<span class="badge text-bg-success">Approved</span>
+
+{% endif %}

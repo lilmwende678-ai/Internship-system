@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Interns{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Current Interns</h2>
+
+{% if interns %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Intern</th>
+                        <th>Internship</th>
+                        <th>Period</th>
+                        <th class="text-center">Reports</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for intern in interns %}
+                        <tr>
+                            <td>
+                                {{ intern.student.user.get_full_name|default:intern.student.user.username }}<br>
+                                <small class="text-muted">{{ intern.student.registration_number }}</small>
+                            </td>
+                            <td>{{ intern.internship.title }}</td>
+                            <td class="small">{{ intern.internship.start_date|date:'d M Y' }} – {{ intern.internship.end_date|date:'d M Y' }}</td>
+                            <td class="text-center">
+                                {{ intern.report_count }}
+                                {% if intern.unreviewed_count %}
+                                    <span class="badge text-bg-warning">{{ intern.unreviewed_count }} new</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'intern_reports' intern.pk %}" class="btn btn-sm btn-outline-primary">View reports</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">You haven't selected any interns yet.</div>
+{% endif %}
+{% endblock %}

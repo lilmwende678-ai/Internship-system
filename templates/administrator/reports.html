@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}System Reports{% endblock %}
+
+{% block content %}
+<style>
+    @media print {
+        nav, .no-print, .alert-dismissible { display: none !important; }
+        body { background: #fff !important; }
+        .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h2 class="mb-0">Internship System Report</h2>
+    <div class="d-flex flex-wrap gap-2 no-print">
+        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print / Save as PDF</button>
+        <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-download"></i> Export CSV
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{% url 'export_csv' 'students' %}">Students</a></li>
+                <li><a class="dropdown-item" href="{% url 'export_csv' 'companies' %}">Companies</a></li>
+                <li><a class="dropdown-item" href="{% url 'export_csv' 'placements' %}">Placements</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+<p class="text-muted">Generated {{ generated_at|date:'d M Y, H:i' }}</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold">{{ student_total }}</div><div class="text-muted">Registered students</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold text-success">{{ placed_students }}</div><div class="text-muted">Students placed</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold text-info">{{ placement_rate }}%</div><div class="text-muted">Placement rate</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <div class="fs-2 fw-bold">{{ internship_total }}</div><div class="text-muted">Internships posted</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5>Applications by status</h5>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        {% for label, count in status_breakdown %}
+                            <tr><td>{{ label }}</td><td class="text-end fw-semibold">{{ count }}</td></tr>
+                        {% endfor %}
+                        <tr class="table-light"><td><strong>Total</strong></td><td class="text-end fw-bold">{{ application_total }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5>Company registrations</h5>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        {% for label, count in company_breakdown %}
+                            <tr><td>{{ label }}</td><td class="text-end fw-semibold">{{ count }}</td></tr>
+                        {% endfor %}
+                        <tr class="table-light"><td><strong>Intern reports submitted</strong></td><td class="text-end fw-bold">{{ report_total }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5>Activity by company</h5>
+        {% if companies %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Company</th>
+                            <th class="text-center">Internships</th>
+                            <th class="text-center">Applications</th>
+                            <th class="text-center">Interns selected</th>
+                            <th class="text-center">Reports received</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for company in companies %}
+                            <tr>
+                                <td>{{ company.company_name }}</td>
+                                <td class="text-center">{{ company.internship_count }}</td>
+                                <td class="text-center">{{ company.application_count }}</td>
+                                <td class="text-center">{{ company.selected_count }}</td>
+                                <td class="text-center">{{ company.report_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No approved companies yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5>Placement by course</h5>
+        {% if courses %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Course</th>
+                            <th class="text-center">Students</th>
+                            <th class="text-center">Placed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                            <tr>
+                                <td>{{ course.course }}</td>
+                                <td class="text-center">{{ course.total }}</td>
+                                <td class="text-center">{{ course.placed }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No students registered yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

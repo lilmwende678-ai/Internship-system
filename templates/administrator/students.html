@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Students{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-2">
+        <h2 class="mb-0">Students</h2>
+        <a href="{% url 'admin_add_student' %}" class="btn btn-success btn-sm"><i class="bi bi-person-plus"></i> Add student</a>
+
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name, reg. no, course or email">
+        <button type="submit" class="btn btn-primary" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+</div>
+
+{% if students %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Reg. number</th>
+                        <th>Course</th>
+                        <th>Joined</th>
+                        <th class="text-center">Applications</th>
+                        <th class="text-center">Placed</th>
+                        <th>Account</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>
+                                <strong>{{ student.user.get_full_name|default:student.user.username }}</strong><br>
+                                <small class="text-muted">{{ student.user.email }}</small>
+                            </td>
+                            <td>{{ student.registration_number }}</td>
+                            <td>{{ student.course }} (Year {{ student.year_of_study }})</td>
+                            <td class="small">{{ student.user.date_joined|date:'d M Y' }}</td>
+                            <td class="text-center">{{ student.application_count }}</td>
+                            <td class="text-center">
+                                {% if student.selected_count %}<i class="bi bi-check-circle-fill text-success" aria-label="Yes"></i>
+                                {% else %}<span class="text-muted">–</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if student.user.is_active %}<span class="badge text-bg-light border">Active</span>
+                                {% else %}<span class="badge text-bg-dark">Deactivated</span>{% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" action="{% url 'toggle_user_active' student.user.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" onclick="return confirm('Change this account\'s access?');">
+                                        {% if student.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <a href="{% url 'admin_delete_user' student.user.pk %}" class="btn btn-sm btn-outline-danger" aria-label="Delete student">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                               
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% include 'includes/pagination.html' %}
+{% else %}
+    <div class="alert alert-info">No students found.</div>
+{% endif %}
+{% endblock %}
